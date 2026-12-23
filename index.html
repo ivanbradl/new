@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculadora</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; min-height: 100dvh;
+    display: flex; align-items: center; justify-content: center;
+    background: #b9d3c9; font-family: system-ui, sans-serif;
+  }
+  .calc { width: min(92vw, 340px); background: #1f3a3d; padding: 16px; border-radius: 24px; }
+  #visor {
+    display: block; min-height: 88px; padding: 20px 14px; margin-bottom: 14px;
+    background: #e4efd9; color: #16292b; border-radius: 10px;
+    font-size: 2.4rem; text-align: right; overflow-x: auto; white-space: nowrap;
+  }
+  .teclas { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  button {
+    height: 64px; border: 0; border-radius: 14px; font-size: 1.5rem;
+    background: #f7f5ee; color: #16292b; cursor: pointer; touch-action: manipulation;
+  }
+  button:active { transform: translateY(2px); }
+  button:focus-visible { outline: 3px solid #fff; }
+  .op { background: #f2b134; }
+  .limpar { background: #e2725b; }
+  .zero { grid-column: span 2; }
+</style>
+</head>
+<body>
+<main class="calc">
+  <output id="visor" aria-live="polite">0</output>
+  <div class="teclas">
+    <button class="limpar">C</button>
+    <button aria-label="Apagar">⌫</button>
+    <button>%</button>
+    <button class="op">÷</button>
+    <button>7</button><button>8</button><button>9</button><button class="op">×</button>
+    <button>4</button><button>5</button><button>6</button><button class="op">−</button>
+    <button>1</button><button>2</button><button>3</button><button class="op">+</button>
+    <button class="zero">0</button><button>,</button><button class="op">=</button>
+  </div>
+</main>
+<script>
+  const visor = document.getElementById('visor');
+  let atual = '0', anterior = null, operador = null, novo = false;
+
+  const numero = t => Number(t.replace(',', '.'));
+  const texto = n => Number.isFinite(n)
+    ? String(Number(n.toPrecision(12))).replace('.', ',')
+    : 'Erro';
+  const contas = {
+    '+': (a, b) => a + b,
+    '−': (a, b) => a - b,
+    '×': (a, b) => a * b,
+    '÷': (a, b) => a / b
+  };
+
+  function calcular() {
+    if (operador === null) return;
+    atual = texto(contas[operador](anterior, numero(atual)));
+    operador = null;
+    novo = true;
+  }
+
+  function apertar(t) {
+    if (atual === 'Erro' && t !== 'C') return;
+    if (/^\d$/.test(t)) {
+      atual = novo || atual === '0' ? t : atual + t;
+      novo = false;
+    } else if (t === ',') {
+      if (novo) { atual = '0,'; novo = false; }
+      else if (!atual.includes(',')) atual += ',';
+    } else if (t === 'C') {
+      atual = '0'; anterior = null; operador = null; novo = false;
+    } else if (t === '⌫') {
+      if (!novo) atual = atual.slice(0, -1);
+      if (atual === '' || atual === '-') atual = '0';
+    } else if (t === '%') {
+      atual = texto(numero(atual) / 100);
+      novo = false;
+    } else if (t === '=') {
+      calcular();
+    } else {
+      if (!novo) calcular();
+      if (atual !== 'Erro') { anterior = numero(atual); operador = t; novo = true; }
+    }
+    visor.textContent = atual;
+  }
+
+  document.querySelector('.teclas').addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (b) apertar(b.textContent);
+  });
+
+  const atalhos = { '*': '×', '/': '÷', '-': '−', '.': ',', Enter: '=', Backspace: '⌫', Escape: 'C' };
+  document.addEventListener('keydown', e => {
+    const t = atalhos[e.key] || e.key;
+    if (/^[\d,+−×÷=%⌫C]$/.test(t)) { e.preventDefault(); apertar(t); }
+  });
+</script>
+</body>
+</html>
