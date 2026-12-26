@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Canecas de Natal</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f4f1ea; color: #1d2b24; font-family: system-ui, sans-serif; }
+  header { background: #0f4d38; color: #fff; text-align: center; padding: 28px 16px; }
+  h1, h2 { font-family: Georgia, serif; margin: 0 0 8px; }
+  main { max-width: 520px; margin: auto; padding: 16px; }
+  section { background: #fff; border-radius: 16px; padding: 18px; margin-bottom: 16px; }
+  .caneca {
+    position: relative; width: 170px; height: 170px; margin: 10px auto 20px;
+    background: #b3202a; color: #fff; border-radius: 8px 8px 34px 34px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; padding: 10px; transform: translateX(-16px);
+  }
+  .caneca::after {
+    content: ""; position: absolute; right: -42px; top: 36px;
+    width: 42px; height: 78px; border: 14px solid; border-color: inherit;
+    border-left: 0; border-radius: 0 40px 40px 0;
+  }
+  #desenho { font-size: 3.4rem; }
+  #frase { font-weight: 700; overflow-wrap: anywhere; }
+  label { display: block; margin-top: 12px; font-weight: 600; }
+  input, select, button { width: 100%; font-size: 1rem; padding: 12px; margin-top: 5px; border-radius: 10px; border: 1px solid #9aa89f; }
+  button { background: #0f4d38; color: #fff; border: 0; font-weight: 700; cursor: pointer; }
+  li { margin-bottom: 10px; }
+  li button { width: auto; padding: 4px 10px; margin-left: 8px; background: #b3202a; }
+</style>
+</head>
+<body>
+<header><h1>Canecas de Natal</h1>Personalize a sua e faça o pedido</header>
+<main>
+  <section>
+    <div class="caneca" id="caneca" style="border-color:#b3202a">
+      <div id="desenho">🎄</div><div id="frase">Feliz Natal!</div>
+    </div>
+    <label>Modelo
+      <select id="modelo">
+        <option value="12">Caneca 325 ml (12 €)</option>
+        <option value="10">Xícara de café 90 ml (10 €)</option>
+      </select>
+    </label>
+    <label>Cor
+      <select id="cor">
+        <option value="#b3202a">Vermelho</option>
+        <option value="#0f4d38">Verde</option>
+        <option value="#1f2f5c">Azul</option>
+      </select>
+    </label>
+    <label>Desenho
+      <select id="icone"><option>🎄</option><option>🎅</option><option>⛄</option><option>🦌</option><option>🐶</option><option>🐱</option></select>
+    </label>
+    <label>Nome ou frase <input id="texto" maxlength="30" placeholder="Feliz Natal!"></label>
+    <label>Quantidade <input id="qtd" type="number" min="1" max="50" value="1"></label>
+    <button id="add">Adicionar ao carrinho</button>
+  </section>
+  <section>
+    <h2>Seu carrinho</h2>
+    <ul id="lista"></ul>
+    <p><strong id="total"></strong></p>
+    <label>Seu nome <input id="cliente"></label>
+    <button id="pedir">Enviar pedido por e-mail</button>
+    <p id="aviso" role="status"></p>
+  </section>
+</main>
+<script>
+  const EMAIL = 'ivandevfulls@gmail.com';
+  const $ = id => document.getElementById(id);
+  let carrinho = [];
+
+  function previa() {
+    const cor = $('cor').value;
+    $('caneca').style.background = cor;
+    $('caneca').style.borderColor = cor;
+    $('desenho').textContent = $('icone').value;
+    $('frase').textContent = $('texto').value || 'Feliz Natal!';
+  }
+  ['cor', 'icone', 'texto'].forEach(id => $(id).addEventListener('input', previa));
+
+  const somar = () => carrinho.reduce((s, i) => s + i.preco * i.qtd, 0);
+  const descrever = i => `${i.qtd}x ${i.nome}, ${i.cor}, ${i.icone}, "${i.frase}"`;
+
+  function mostrar() {
+    $('lista').textContent = '';
+    carrinho.forEach((item, n) => {
+      const li = document.createElement('li');
+      li.textContent = descrever(item);
+      const b = document.createElement('button');
+      b.textContent = 'Remover';
+      b.onclick = () => { carrinho.splice(n, 1); mostrar(); };
+      li.appendChild(b);
+      $('lista').appendChild(li);
+    });
+    $('total').textContent = `Total: ${somar()} €`;
+  }
+
+  $('add').onclick = () => {
+    const m = $('modelo');
+    carrinho.push({
+      nome: m.selectedOptions[0].text,
+      preco: Number(m.value),
+      cor: $('cor').selectedOptions[0].text,
+      icone: $('icone').value,
+      frase: $('texto').value || 'Feliz Natal!',
+      qtd: Math.min(50, Math.max(1, parseInt($('qtd').value) || 1))
+    });
+    $('aviso').textContent = '';
+    mostrar();
+  };
+
+  $('pedir').onclick = () => {
+    const nome = $('cliente').value.trim();
+    if (!carrinho.length || !nome) {
+      $('aviso').textContent = 'Adicione um item e escreva seu nome.';
+      return;
+    }
+    const corpo = `Pedido de ${nome}\n\n${carrinho.map(descrever).join('\n')}\n\nTotal: ${somar()} €`;
+    location.href = `mailto:${EMAIL}?subject=${encodeURIComponent('Pedido de canecas')}&body=${encodeURIComponent(corpo)}`;
+    $('aviso').textContent = 'Confira o e-mail aberto e toque em enviar.';
+  };
+
+  mostrar();
+</script>
+</body>
+</html>
