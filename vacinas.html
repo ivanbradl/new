@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PetVacina: calendário de cães e gatos</title>
+<style>
+  :root { --bg:#e8f6fd; --card:#fff; --txt:#12344a; --ceu:#87ceeb; --forte:#0b6e99; }
+  :root.noite { --bg:#0b1a2a; --card:#14283d; --txt:#e3f3fc; --ceu:#1d4b6b; --forte:#87ceeb; }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin:0; background:var(--bg); color:var(--txt); font:16px/1.55 system-ui, sans-serif; }
+  header { background:var(--ceu); padding:14px 16px; position:sticky; top:0; }
+  header div { display:flex; justify-content:space-between; align-items:center; }
+  nav { display:flex; gap:16px; overflow-x:auto; padding-top:8px; }
+  a { color:inherit; font-weight:600; }
+  main { max-width:720px; margin:auto; padding:16px; }
+  section { background:var(--card); border-radius:18px; padding:18px; margin-bottom:16px; scroll-margin-top:110px; }
+  h1 { font-size:1.4rem; margin:0; } h2 { margin-top:0; color:var(--forte); }
+  label { display:block; margin-bottom:10px; font-weight:600; }
+  input, select, button { font:inherit; padding:10px; border-radius:10px; border:1px solid var(--forte); background:var(--card); color:var(--txt); }
+  input, select { width:100%; }
+  button { cursor:pointer; font-weight:700; }
+  .principal { background:var(--forte); color:var(--card); width:100%; }
+  .etapa { border-left:5px solid var(--ceu); padding:6px 12px; margin-top:12px; }
+  details { border-bottom:1px solid var(--ceu); padding:10px 0; }
+  summary { font-weight:700; cursor:pointer; }
+  .mes { display:flex; justify-content:space-between; align-items:center; }
+  .grade { display:grid; grid-template-columns:repeat(7,1fr); text-align:center; gap:4px; }
+  .grade button { padding:4px 0; font-size:.8rem; }
+  .grade .hoje { background:var(--ceu); }
+</style>
+</head>
+<body>
+<header>
+  <div><h1>🐾 PetVacina</h1><button id="tema" aria-label="Alternar modo dia e noite">🌙</button></div>
+  <nav><a href="#agenda">Calendário</a><a href="#vacinas">Vacinas</a><a href="#lua">Lua</a><a href="#cuidados">Cuidados</a></nav>
+</header>
+<main>
+  <section id="agenda">
+    <h2>Monte o calendário do seu pet</h2>
+    <label>Nome <input id="nome" placeholder="Ex.: Mel"></label>
+    <label>Espécie <select id="especie"><option value="cao">Cachorro</option><option value="gato">Gato</option></select></label>
+    <label>Data de nascimento <input id="nasc" type="date"></label>
+    <button class="principal" id="gerar">Gerar calendário</button>
+    <div id="plano" aria-live="polite"></div>
+    <p><small>Modelo de referência baseado nas diretrizes da WSAVA 2024. O veterinário ajusta as datas conforme a saúde, o histórico, o produto e a lei local. Animal adulto sem histórico precisa de avaliação.</small></p>
+  </section>
+
+  <section id="vacinas">
+    <h2>O que cada vacina protege</h2>
+    <p>A vacina treina o sistema imune para reconhecer um agente antes do contato real. Reduz doença grave e a transmissão.</p>
+    <h3>Cães: essenciais</h3>
+    <details><summary>Múltipla (V8/V10)</summary>Cinomose, parvovirose e adenovirose (hepatite infecciosa). Outros componentes variam conforme o produto.</details>
+    <details><summary>Antirrábica</summary>Raiva, doença quase sempre fatal e transmissível a pessoas.</details>
+    <details><summary>Leptospirose</summary>Bactéria ligada a água e urina contaminadas, também transmissível a pessoas. Essencial onde a doença é comum; reforço anual.</details>
+    <h3>Gatos: essenciais</h3>
+    <details><summary>Tríplice (V3)</summary>Panleucopenia, herpesvírus (rinotraqueíte) e calicivírus.</details>
+    <details><summary>Antirrábica</summary>Raiva. Siga a exigência da sua região.</details>
+    <details><summary>Leucemia felina (FeLV)</summary>Essencial para gatos com menos de 1 ano e para adultos com risco, como acesso à rua. Testar antes de vacinar.</details>
+    <h3>Opcionais, conforme o risco</h3>
+    <details><summary>Cães</summary>Tosse dos canis (Bordetella e parainfluenza), leishmaniose e doença de Lyme.</details>
+    <details><summary>Gatos</summary>Clamídia e Bordetella, sobretudo em ambientes com muitos gatos.</details>
+  </section>
+
+  <section id="lua">
+    <h2>Calendário lunar</h2>
+    <div class="mes"><button id="ant" aria-label="Mês anterior">‹</button><strong id="titulo"></strong><button id="prox" aria-label="Próximo mês">›</button></div>
+    <div class="grade" id="grade"></div>
+    <p id="fase" aria-live="polite">Toque em um dia. As fases são aproximadas.</p>
+    <details><summary>🌑 Lua nova</summary>Lado iluminado voltado para longe da Terra. Na tradição, é tempo de começos e planos.</details>
+    <details><summary>🌓 Quarto crescente</summary>Metade visível iluminada. Na tradição, simboliza crescimento e ação.</details>
+    <details><summary>🌕 Lua cheia</summary>Face totalmente iluminada. Na tradição, representa auge e emoções intensas.</details>
+    <details><summary>🌗 Quarto minguante</summary>A luz diminui. Na tradição, é fase de encerrar e descansar.</details>
+    <p><strong>Influência no cotidiano:</strong> a Lua comanda boa parte das marés e altera a claridade da noite, o que pode mudar hábitos de animais. Efeitos sobre humor, saúde ou crescimento de pelos não têm comprovação consistente. <strong>Nunca adie uma vacina por causa da fase da lua.</strong></p>
+  </section>
+
+  <section id="cuidados">
+    <h2>Antes e depois da vacina</h2>
+    <ul>
+      <li>Vacine apenas animais avaliados e saudáveis.</li>
+      <li>Sono ou dor leve no local podem ocorrer.</li>
+      <li>Inchaço no rosto, vômitos repetidos, dificuldade para respirar ou desmaio pedem atendimento imediato.</li>
+      <li>Evite locais de risco até o veterinário liberar o filhote.</li>
+      <li>Guarde a carteira de vacinação e mantenha o controle de parasitas.</li>
+    </ul>
+  </section>
+</main>
+<script>
+  const $ = id => document.getElementById(id);
+  const raiz = document.documentElement;
+
+  function tema(noite) {
+    raiz.classList.toggle('noite', noite);
+    $('tema').textContent = noite ? '☀️' : '🌙';
+  }
+  let salvo = null;
+  try { salvo = localStorage.getItem('tema'); } catch (e) {}
+  tema(salvo ? salvo === 'noite' : matchMedia('(prefers-color-scheme: dark)').matches);
+  $('tema').onclick = () => {
+    tema(!raiz.classList.contains('noite'));
+    try { localStorage.setItem('tema', raiz.classList.contains('noite') ? 'noite' : 'dia'); } catch (e) {}
+  };
+
+  const planos = {
+    cao: [
+      [56, '8 semanas', 'V8/V10 (1ª dose) e leptospirose (1ª dose)'],
+      [84, '12 semanas', 'V8/V10 (2ª dose), leptospirose (2ª dose) e antirrábica'],
+      [112, '16 semanas', 'V8/V10 (3ª dose)'],
+      [182, '26 semanas', 'Reforço das essenciais contra vírus']
+    ],
+    gato: [
+      [56, '8 semanas', 'V3 (1ª dose) e FeLV (1ª dose, após teste)'],
+      [84, '12 semanas', 'V3 (2ª dose), FeLV (2ª dose) e antirrábica'],
+      [112, '16 semanas', 'V3 (3ª dose)'],
+      [182, '26 semanas', 'Reforço da V3']
+    ]
+  };
+  const anual = {
+    cao: 'Anual: leptospirose e, se indicadas, opcionais. Antirrábica: conforme bula e lei. Múltipla contra vírus: em geral a cada 3 anos.',
+    gato: 'Antirrábica: conforme bula e lei. FeLV: reforço 1 ano após o início, depois conforme o risco. V3: a cada 3 anos no baixo risco, anual no alto risco.'
+  };
+
+  function bloco(titulo, texto) {
+    const d = document.createElement('div');
+    d.className = 'etapa';
+    const s = document.createElement('strong');
+    s.textContent = titulo;
+    d.append(s, document.createElement('br'), texto);
+    $('plano').appendChild(d);
+  }
+
+  $('gerar').onclick = () => {
+    $('plano').textContent = '';
+    if (!$('nasc').value) { $('plano').textContent = 'Informe a data de nascimento.'; return; }
+    const nasc = new Date($('nasc').value + 'T12:00');
+    const especie = $('especie').value;
+    const h = document.createElement('h3');
+    h.textContent = 'Calendário de ' + ($('nome').value || 'seu pet');
+    $('plano').appendChild(h);
+    planos[especie].forEach(([dias, idade, vacinas]) => {
+      const data = new Date(nasc);
+      data.setDate(data.getDate() + dias);
+      const passou = data < new Date() ? ' (data passada: confira a carteira)' : '';
+      bloco(`${data.toLocaleDateString('pt-BR')} · ${idade}${passou}`, vacinas);
+    });
+    bloco('Depois: reforços', anual[especie]);
+  };
+
+  const nomes = ['Lua nova', 'Crescente côncava', 'Quarto crescente', 'Crescente gibosa', 'Lua cheia', 'Minguante gibosa', 'Quarto minguante', 'Minguante côncava'];
+  const icones = ['🌑', '🌒', '🌓', '🌔', '🌕', '🌖', '🌗', '🌘'];
+  function fase(data) {
+    const ciclo = 29.530588;
+    const dias = (data - Date.UTC(2000, 0, 6, 18, 14)) / 86400000;
+    const idade = ((dias % ciclo) + ciclo) % ciclo;
+    return Math.round(idade / ciclo * 8) % 8;
+  }
+
+  const hoje = new Date();
+  let mes = new Date(hoje.getFullYear(), hoje.getMonth(), 1);
+
+  function desenhar() {
+    const a = mes.getFullYear(), m = mes.getMonth();
+    $('titulo').textContent = mes.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+    const g = $('grade');
+    g.textContent = '';
+    ['D','S','T','Q','Q','S','S'].forEach(d => g.append(Object.assign(document.createElement('b'), { textContent: d })));
+    for (let i = 0; i < mes.getDay(); i++) g.append(document.createElement('span'));
+    const total = new Date(a, m + 1, 0).getDate();
+    for (let d = 1; d <= total; d++) {
+      const data = new Date(a, m, d, 12);
+      const f = fase(data);
+      const b = document.createElement('button');
+      b.textContent = `${d} ${icones[f]}`;
+      if (data.toDateString() === hoje.toDateString()) b.className = 'hoje';
+      b.onclick = () => $('fase').textContent = `${data.toLocaleDateString('pt-BR')}: ${nomes[f]} (aproximada)`;
+      g.append(b);
+    }
+  }
+  $('ant').onclick = () => { mes.setMonth(mes.getMonth() - 1); desenhar(); };
+  $('prox').onclick = () => { mes.setMonth(mes.getMonth() + 1); desenhar(); };
+  desenhar();
+</script>
+
+<style>
+  main { padding-bottom:90px; }
+  .rodape { position:fixed; left:0; right:0; bottom:env(safe-area-inset-bottom,0px); height:64px; overflow:hidden; pointer-events:none; }
+  #cao { position:absolute; bottom:4px; font-size:2.6rem; animation:passear 14s linear infinite; }
+  #cao span { display:inline-block; animation:pular .5s ease-in-out infinite alternate; }
+  #gato { position:fixed; right:10px; bottom:calc(env(safe-area-inset-bottom,0px) + 8px); font-size:1.8rem; width:52px; height:52px; padding:0; border-radius:50%; animation:balancar 2.5s ease-in-out infinite; }
+  .pata { position:fixed; pointer-events:none; font-size:1.2rem; animation:sumir 1.8s forwards; }
+  @keyframes passear { 0% { left:-60px; transform:scaleX(-1); } 49% { left:calc(100% - 120px); transform:scaleX(-1); } 50% { left:calc(100% - 120px); transform:scaleX(1); } 100% { left:-60px; transform:scaleX(1); } }
+  @keyframes pular { to { transform:translateY(-7px); } }
+  @keyframes balancar { 50% { transform:rotate(12deg) scale(1.08); } }
+  @keyframes sumir { from { opacity:.8; } to { opacity:0; } }
+  @media (prefers-reduced-motion: reduce) { #cao, #cao span, #gato { animation:none; } #cao { left:10px; } .pata { display:none; } }
+</style>
+<div class="rodape" aria-hidden="true"><div id="cao"><span>🐕</span></div></div>
+<button id="gato" aria-label="Fazer carinho no gatinho">🐱</button>
+<script>
+  function pata(x, y) {
+    const p = document.createElement('span');
+    p.className = 'pata';
+    p.textContent = '🐾';
+    p.setAttribute('aria-hidden', 'true');
+    p.style.left = (x - 10) + 'px';
+    p.style.top = (y - 10) + 'px';
+    document.body.append(p);
+    setTimeout(() => p.remove(), 1800);
+  }
+  document.addEventListener('pointerdown', e => pata(e.clientX, e.clientY));
+
+  const gato = document.getElementById('gato');
+  gato.onclick = () => {
+    gato.textContent = '😻';
+    setTimeout(() => gato.textContent = '🐱', 1200);
+  };
+</script>
+</body>
+</html>
